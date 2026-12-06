@@ -5,7 +5,9 @@ import { format, parseISO } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { normalizedSearchParams, validSearchParams } from "../utils";
-import DateRangeForm from "@/components/DateRangeForm";
+import LazyDateRangeForm, {
+  preloadDateRangeForm,
+} from "@/components/LazyDateRangeForm";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -37,6 +39,8 @@ export default function PeriodPage() {
               variant="outline"
               aria-label="choose date range"
               className="mb-2 justify-start px-2.5 font-semibold"
+              onPointerEnter={preloadDateRangeForm}
+              onFocus={preloadDateRangeForm}
             >
               <CalendarIcon />
               {formatPeriodDate(defaultValues.from)} -{" "}
@@ -45,7 +49,7 @@ export default function PeriodPage() {
           }
         />
         <PopoverContent className="w-auto p-0" align="start">
-          <DateRangeForm
+          <LazyDateRangeForm
             defaultValue={{
               from: parseDate(defaultValues.from),
               to: parseDate(defaultValues.to),

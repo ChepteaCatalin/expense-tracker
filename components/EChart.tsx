@@ -1,37 +1,14 @@
 "use client";
 
-import ReactEChartsCore from "echarts-for-react/lib/core";
+import dynamic from "next/dynamic";
 import type { EChartsReactProps } from "echarts-for-react/lib/types";
-import * as echarts from "echarts/core";
-import { BarChart, LineChart, PieChart, TreemapChart } from "echarts/charts";
-import {
-  AxisPointerComponent,
-  DataZoomComponent,
-  GridComponent,
-  LegendComponent,
-  TitleComponent,
-  TooltipComponent,
-} from "echarts/components";
-import { LabelLayout } from "echarts/features";
-import { CanvasRenderer } from "echarts/renderers";
 
-// Register only the ECharts modules the app uses instead of bundling the full
-// library. Add new chart types/components here when a chart starts using them.
-echarts.use([
-  BarChart,
-  LineChart,
-  PieChart,
-  TreemapChart,
-  AxisPointerComponent,
-  DataZoomComponent,
-  GridComponent,
-  LegendComponent,
-  TitleComponent,
-  TooltipComponent,
-  LabelLayout,
-  CanvasRenderer,
-]);
+// ECharts is by far the largest dependency of the pages that draw charts and
+// it only draws in the browser (to a canvas). Loading it on its own keeps it
+// out of the JavaScript those pages need before they can respond to input, and
+// off the server altogether.
+const EChartCore = dynamic(() => import("./EChartCore"), { ssr: false });
 
 export default function EChart(props: Omit<EChartsReactProps, "echarts">) {
-  return <ReactEChartsCore echarts={echarts} {...props} />;
+  return <EChartCore {...props} />;
 }

@@ -16,8 +16,14 @@ function TooltipProvider({
   );
 }
 
+// Each tooltip brings its own provider: one in the root layout would load the
+// tooltip code (and the positioning library) on every page.
 function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+  return (
+    <TooltipProvider>
+      <TooltipPrimitive.Root data-slot="tooltip" {...props} />
+    </TooltipProvider>
+  );
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {

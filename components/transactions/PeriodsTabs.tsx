@@ -15,9 +15,10 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { capitalizeFirstLetter } from "@/utils/string";
 import { addDays, format, parseISO, startOfMonth, startOfYear } from "date-fns";
 import { startOfWeek } from "@/lib/date-fns";
-import DateRangeForm, {
-  type SelectedDateRange,
-} from "@/components/DateRangeForm";
+import type { SelectedDateRange } from "@/components/DateRangeForm";
+import LazyDateRangeForm, {
+  preloadDateRangeForm,
+} from "@/components/LazyDateRangeForm";
 import {
   Popover,
   PopoverContent,
@@ -73,6 +74,8 @@ export default function PeriodsTabs({
                     <TabsTrigger
                       disabled={isPending}
                       value={period}
+                      onPointerEnter={preloadDateRangeForm}
+                      onFocus={preloadDateRangeForm}
                       className={
                         isPending
                           ? "[&&:hover]:text-muted-foreground opacity-50"
@@ -122,7 +125,7 @@ function RangeCalendar({
   const toParam = searchParams.get("to");
 
   return (
-    <DateRangeForm
+    <LazyDateRangeForm
       defaultValue={{
         from: fromParam ? parseISO(fromParam) : today,
         to: toParam ? parseISO(toParam) : addDays(today, 30),

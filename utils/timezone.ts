@@ -1,5 +1,3 @@
-import { format } from "date-fns";
-
 export const TIME_ZONE_COOKIE = "tz";
 
 export function isValidTimeZone(timeZone: string): boolean {
@@ -11,10 +9,20 @@ export function isValidTimeZone(timeZone: string): boolean {
   }
 }
 
+/**
+ * Today's `yyyy-MM-dd` calendar day in the local time zone. This module is
+ * loaded on every page (time zone cookie, navigation bar), so it formats the
+ * date itself instead of pulling in `date-fns`.
+ */
+export function localToday(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 export function todayInTimeZone(timeZone: string | undefined): string {
-  if (!timeZone || !isValidTimeZone(timeZone)) {
-    return format(new Date(), "yyyy-MM-dd");
-  }
+  if (!timeZone || !isValidTimeZone(timeZone)) return localToday();
 
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,

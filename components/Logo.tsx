@@ -4,7 +4,8 @@ import Image from "next/image";
 
 export default function Logo({ width = 150 }: { width?: number }) {
   const sharedProps = {
-    sizes: "100vw",
+    // The rendered width, so the browser doesn't download a viewport-wide image.
+    sizes: `${width}px`,
     loading: "eager",
     fetchPriority: "high",
     placeholder: "blur",

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { authClient } from "@/lib/auth-client";
 import { sessionRenewalDueAt } from "@/lib/session-config";
 
 const RENEWAL_DUE_AT_KEY = "session-renewal-due-at";
+// Bypasses the cookie cache so the session is renewed in the database.
+const RENEWAL_URL = "/api/auth/get-session?disableCookieCache=true";
 
 function readDueAt() {
   try {
@@ -23,6 +24,8 @@ function writeDueAt(dueAt: number) {
 // Server Components cannot set cookies, so the session is not renewed while
 // pages render. Once it is due (at most once a day), the browser renews it
 // through the auth route handler, which can. Page loads add no server work.
+// A plain `fetch` is enough for that one request: the auth client would add
+// its whole library to every page.
 export default function SessionRenewal() {
   useEffect(() => {
     let pending = false;
@@ -32,11 +35,15 @@ export default function SessionRenewal() {
 
       pending = true;
       try {
-        // Bypass the cookie cache so the session is renewed in the database.
-        const { data } = await authClient.getSession({
-          query: { disableCookieCache: true },
-        });
-        if (data) writeDueAt(sessionRenewalDueAt(data.session.expiresAt));
+        const response = await fetch(RENEWAL_URL);
+        if (!response.ok) return;
+
+        const data: { session?: { expiresAt?: string } } | null =
+          await response.json();
+        const expiresAt = data?.session?.expiresAt;
+        if (expiresAt) writeDueAt(sessionRenewalDueAt(expiresAt));
+      } catch {
+        // Offline or interrupted: try again on the next page view.
       } finally {
         pending = false;
       }

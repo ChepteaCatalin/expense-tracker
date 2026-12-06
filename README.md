@@ -22,6 +22,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 I deploy the project on [Vercel](vercel.com/).
 
+`vercel.json` runs the functions in `fra1` (Frankfurt), next to the database in AWS `eu-central-1`: every query is a network round trip, so a function in another region would add a cross-region hop to each one. If you host the database elsewhere, change `regions` to the [Vercel region](https://vercel.com/docs/regions) closest to it.
+
 The rate limits identify clients by the `X-Forwarded-For` header, which Vercel sets to the visitor's IP address. If you host the app behind your own reverse proxy, make sure the proxy overwrites that header, or list your proxies under `advanced.ipAddress.trustedProxies` in [lib/auth.ts](lib/auth.ts). Otherwise visitors can bypass the per-IP limits by sending their own header value, and requests whose address cannot be resolved all share one limit.
 
 ## Database

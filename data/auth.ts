@@ -4,6 +4,7 @@ import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { sql } from "@/lib/neon";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 
 // Next.js runs a server action for a fetch call that carries the `Next-Action`
 // header and also for a plain multipart form post, which has no such header.
@@ -23,6 +24,13 @@ function isServerActionRequest(requestHeaders: Headers) {
 // but not in the browser; only server actions renew it here, and page views
 // renew it through `SessionRenewal`.
 export const getSession = cache(async () => {
+  // The session lookup only makes sense for a real request: it has no cache
+  // lifetime, so nothing that depends on it can be prefetched. Without this,
+  // Next.js also runs it for every link prefetch of a page that reads the
+  // session, and a second time for the prerender pass of each page request,
+  // only to return the loading state the static shell already has.
+  await connection();
+
   const requestHeaders = await headers();
   const isServerAction = isServerActionRequest(requestHeaders);
 

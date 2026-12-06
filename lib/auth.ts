@@ -81,6 +81,14 @@ export const auth = betterAuth({
   telemetry: {
     enabled: false,
   },
+  advanced: {
+    database: {
+      // The check opens a database connection and runs two catalog queries,
+      // and the first auth call of every cold start waits for it. Keep it
+      // where a schema mismatch is introduced: in development.
+      validateSchema: process.env.NODE_ENV !== "production",
+    },
+  },
   session: {
     expiresIn: SESSION_EXPIRES_IN,
     updateAge: SESSION_UPDATE_AGE,
