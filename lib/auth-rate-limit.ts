@@ -14,9 +14,9 @@ interface AuthRateLimitRules {
   user?: RateLimitRule;
 }
 
-// Applied in a before-hook so they cover both direct `auth.api.*` calls from
-// server actions (which bypass better-auth's HTTP rate limiter) and requests
-// to `/api/auth/*`.
+// Applied in a before-hook because server actions call `auth.api.*` directly,
+// which bypasses better-auth's HTTP rate limiter. These endpoints are not
+// served over HTTP (see `app/api/auth/[...all]/route.ts`).
 const authRateLimitRules: Record<string, AuthRateLimitRules> = {
   "/sign-in/email": {
     ip: { window: 60, max: 10 },
@@ -31,6 +31,8 @@ const authRateLimitRules: Record<string, AuthRateLimitRules> = {
   },
 };
 
+const UNRESOLVED_IP = "unresolved";
+
 export async function enforceAuthRateLimits(ctx: GenericEndpointContext) {
   const path = ctx.path;
   const rules = path ? authRateLimitRules[path] : undefined;
@@ -40,8 +42,13 @@ export async function enforceAuthRateLimits(ctx: GenericEndpointContext) {
 
   const source = ctx.request ?? ctx.headers;
   const ip = source ? getIP(source, ctx.context.options) : null;
-  if (rules.ip && ip) {
-    checks.push([`auth:${path}:ip:${hashRateLimitKey(ip)}`, rules.ip]);
+  if (rules.ip) {
+    // Requests whose client IP cannot be resolved share one bucket, so a
+    // missing or untrusted forwarding header never bypasses the limit.
+    checks.push([
+      `auth:${path}:ip:${hashRateLimitKey(ip ?? UNRESOLVED_IP)}`,
+      rules.ip,
+    ]);
   }
 
   const email = ctx.body?.email;

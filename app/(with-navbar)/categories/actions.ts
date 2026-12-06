@@ -14,7 +14,11 @@ import {
   updateCategory as updateExistingCategory,
   deleteCategory as deleteExistingCategory,
 } from "@/data/category";
-import { isUniqueViolationError, UnauthorizedError } from "@/utils/error";
+import {
+  isUniqueViolationError,
+  RuleViolationError,
+  UnauthorizedError,
+} from "@/utils/error";
 import { categoryIcons } from "@/utils/category-icons";
 
 export async function createCategory(
@@ -33,6 +37,7 @@ export async function createCategory(
     await createNewCategory({ ...category, ...data });
   } catch (err) {
     if (err instanceof UnauthorizedError) redirect("/signin");
+    if (err instanceof RuleViolationError) return { api: err.message };
     if (isUniqueViolationError(err)) {
       return { api: "A category with this name already exists" };
     }

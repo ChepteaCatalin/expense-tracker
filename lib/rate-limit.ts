@@ -27,7 +27,15 @@ const PRUNE_PROBABILITY = 0.01;
 // Keyed with the server secret so stored keys can't be reversed by
 // brute-forcing the small IP address / email space (data minimisation).
 export function hashRateLimitKey(value: string): string {
-  return createHmac("sha256", process.env.BETTER_AUTH_SECRET ?? "")
+  const secret = process.env.BETTER_AUTH_SECRET || process.env.AUTH_SECRET;
+
+  // better-auth can also take its secret from other settings; never fall back
+  // to an empty key in that case.
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("BETTER_AUTH_SECRET is not set");
+  }
+
+  return createHmac("sha256", secret ?? "")
     .update(value)
     .digest("hex");
 }

@@ -22,6 +22,8 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 I deploy the project on [Vercel](vercel.com/).
 
+The rate limits identify clients by the `X-Forwarded-For` header, which Vercel sets to the visitor's IP address. If you host the app behind your own reverse proxy, make sure the proxy overwrites that header, or list your proxies under `advanced.ipAddress.trustedProxies` in [lib/auth.ts](lib/auth.ts). Otherwise visitors can bypass the per-IP limits by sending their own header value, and requests whose address cannot be resolved all share one limit.
+
 ## Database
 
 I use the [Neon](https://neon.com/) integration in Vercel.

@@ -40,7 +40,7 @@ export default function TransactionCategoriesChart({
             position: "inside",
             confine: true,
             formatter: (params: DefaultLabelFormatterCallbackParams) =>
-              `${params.marker} <b>${escapeHtml(params.name)}:</b> ${readableCurrency(Number(params.value))} ${currency} (${params.percent}%)`,
+              `${params.marker} <b>${escapeHtml(params.name)}:</b> ${readableCurrency(Number(params.value))} ${escapeHtml(currency)} (${params.percent}%)`,
             extraCssText: `white-space: normal; ${tooltipZIndexCss}`,
           },
           series: [

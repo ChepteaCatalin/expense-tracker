@@ -14,6 +14,7 @@ const cspHeader = `
 `;
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   reactCompiler: true,
   cacheComponents: true,
   partialPrefetching: true,

@@ -2,7 +2,19 @@ import "server-only";
 
 import { cache } from "react";
 import { auth } from "@/lib/auth";
+import { sql } from "@/lib/neon";
 import { headers } from "next/headers";
+
+// Next.js runs a server action for a fetch call that carries the `Next-Action`
+// header and also for a plain multipart form post, which has no such header.
+function isServerActionRequest(requestHeaders: Headers) {
+  return (
+    requestHeaders.has("next-action") ||
+    (requestHeaders.get("content-type") ?? "")
+      .toLowerCase()
+      .startsWith("multipart/form-data")
+  );
+}
 
 // Server actions change data, so they check the session in the database rather
 // than trusting the 5-minute cookie cache: a revoked session (sign-out, password
@@ -12,7 +24,7 @@ import { headers } from "next/headers";
 // renew it through `SessionRenewal`.
 export const getSession = cache(async () => {
   const requestHeaders = await headers();
-  const isServerAction = requestHeaders.has("next-action");
+  const isServerAction = isServerActionRequest(requestHeaders);
 
   return auth.api.getSession({
     query: {
@@ -69,7 +81,7 @@ export async function changePassword({
   currentPassword: string;
   newPassword: string;
 }) {
-  return auth.api.changePassword({
+  const result = await auth.api.changePassword({
     body: {
       currentPassword,
       newPassword,
@@ -77,6 +89,18 @@ export async function changePassword({
     },
     headers: await headers(),
   });
+
+  // `revokeOtherSessions` replaces the user's sessions with a new one. The
+  // caller then signs the user out, but that only removes the session named in
+  // the request cookie, which is already gone. Delete the replacement as well,
+  // so that no valid session outlives a password change.
+  try {
+    await sql`DELETE FROM session WHERE "userId" = ${result.user.id}`;
+  } catch (error) {
+    console.error("Failed to delete sessions after password change", error);
+  }
+
+  return result;
 }
 
 export async function deleteUser() {

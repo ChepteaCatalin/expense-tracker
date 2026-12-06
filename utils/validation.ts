@@ -1,19 +1,25 @@
 import z from "zod";
+import { isValid } from "date-fns";
 import type {
   TransactionFormValues,
   TransactionInput,
 } from "@/types/transaction";
+import { parseURLDate } from "@/utils/url";
 
 const invalidDateError = "Please enter a valid date";
+// The date picker sends ISO strings. Requiring a real `yyyy-MM-dd` calendar day
+// at the start rejects the other formats `Date.parse` accepts, such as years
+// with more than four digits, which pages cannot display once stored.
 export const validDate = z
   .custom<string | null>()
   .refine((v) => v, { message: invalidDateError })
   .pipe(
     z
       .string({ message: invalidDateError })
-      .refine((v) => !isNaN(Date.parse(v)), {
-        message: invalidDateError,
-      }),
+      .refine(
+        (v) => !isNaN(Date.parse(v)) && isValid(parseURLDate(v.slice(0, 10))),
+        { message: invalidDateError },
+      ),
   );
 
 export const amountValidation = z

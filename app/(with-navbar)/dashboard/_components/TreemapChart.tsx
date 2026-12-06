@@ -68,7 +68,7 @@ export default function TreemapChart({
                 value: number;
                 dataIndex: number;
               }) =>
-                `<b>${params.dataIndex === 0 ? "Total" : escapeHtml(params.name)}:</b> <b>${params.value.toLocaleString()}${currency ? ` ${currency}` : ""}</b> (${totalAmount > 0 ? ((params.value / totalAmount) * 100).toFixed(2) : 0}%)`,
+                `<b>${params.dataIndex === 0 ? "Total" : escapeHtml(params.name)}:</b> <b>${params.value.toLocaleString()}${currency ? ` ${escapeHtml(currency)}` : ""}</b> (${totalAmount > 0 ? ((params.value / totalAmount) * 100).toFixed(2) : 0}%)`,
             },
           }}
         />

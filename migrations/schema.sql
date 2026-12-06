@@ -2,9 +2,8 @@
 -- PostgreSQL database dump
 --
 
-
--- Dumped from database version 17.11 (11592b3)
--- Dumped by pg_dump version 18.6
+-- Dumped from database version 17.12 (82f091e)
+-- Dumped by pg_dump version 18.3
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -51,6 +50,7 @@ ALTER TABLE IF EXISTS ONLY public."user" DROP CONSTRAINT IF EXISTS user_pkey;
 ALTER TABLE IF EXISTS ONLY public."user" DROP CONSTRAINT IF EXISTS user_email_key;
 ALTER TABLE IF EXISTS ONLY public.savings_goal DROP CONSTRAINT IF EXISTS uk_savings_goal_name;
 ALTER TABLE IF EXISTS ONLY public.category DROP CONSTRAINT IF EXISTS uk_category_name_user;
+ALTER TABLE IF EXISTS ONLY public.category DROP CONSTRAINT IF EXISTS uk_category_id_user;
 ALTER TABLE IF EXISTS ONLY public.session DROP CONSTRAINT IF EXISTS session_token_key;
 ALTER TABLE IF EXISTS ONLY public.session DROP CONSTRAINT IF EXISTS session_pkey;
 ALTER TABLE IF EXISTS ONLY public.savings_goal DROP CONSTRAINT IF EXISTS savings_goal_pkey;
@@ -667,6 +667,14 @@ ALTER TABLE ONLY public.session
 
 
 --
+-- Name: category uk_category_id_user; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.category
+    ADD CONSTRAINT uk_category_id_user UNIQUE (id, user_id);
+
+
+--
 -- Name: category uk_category_name_user; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -846,7 +854,7 @@ ALTER TABLE ONLY public.category
 --
 
 ALTER TABLE ONLY public.expense
-    ADD CONSTRAINT fk_expense_category FOREIGN KEY (category_id) REFERENCES public.category(id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_expense_category FOREIGN KEY (category_id, user_id) REFERENCES public.category(id, user_id) ON UPDATE CASCADE ON DELETE CASCADE;
 
 
 --
@@ -862,7 +870,7 @@ ALTER TABLE ONLY public.expense
 --
 
 ALTER TABLE ONLY public.income
-    ADD CONSTRAINT fk_income_category FOREIGN KEY (category_id) REFERENCES public.category(id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_income_category FOREIGN KEY (category_id, user_id) REFERENCES public.category(id, user_id) ON UPDATE CASCADE ON DELETE CASCADE;
 
 
 --
@@ -916,5 +924,4 @@ ALTER TABLE ONLY public.session
 --
 -- PostgreSQL database dump complete
 --
-
 

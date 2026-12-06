@@ -9,6 +9,10 @@ import type {
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 import { authGuard } from "@/lib/auth-utils";
 import { userTag } from "@/utils/cache";
+import { RuleViolationError } from "@/utils/error";
+
+// The dashboard breakdown queries grow with the number of categories.
+const MAX_CATEGORIES = 200;
 
 interface CategoryRow {
   id: number;
@@ -32,18 +36,25 @@ export const createCategory = authGuard(
           stroke_color,
           background_color,
           user_id
-        ) VALUES (
+        )
+        SELECT
           ${category.name},
           ${category.type},
           ${category.icon},
           ${category.strokeColor},
           ${category.backgroundColor},
           ${session.user.id}
-        )
+        WHERE (
+          SELECT COUNT(*) FROM category WHERE user_id = ${session.user.id}
+        ) < ${MAX_CATEGORIES}
         RETURNING *
       `;
 
-      if (!result[0]) throw new Error("Failed to create category");
+      if (!result[0]) {
+        throw new RuleViolationError(
+          `You have reached the limit of ${MAX_CATEGORIES} categories`,
+        );
+      }
 
       updateTag(userTag(session.user.id)(`categories/type/${category.type}`));
 
